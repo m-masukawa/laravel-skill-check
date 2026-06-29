@@ -4,50 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Http\Resources\BookResource;
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-public function index()
+    public function index()
     {
-        // 書籍を全件取得し、BookResourceのコレクションとして返す
-        $books = Book::all();
+
+        $books = Book::with('category')->get();
         return BookResource::collection($books);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        //
+
+        $book = Book::create($request->validated());
+        
+        return (new BookResource($book))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-public function show(Book $book)
+    public function show(Book $book)
     {
-        // 該当の1件をBookResourceで整形して返す
+        $book->load('category');
         return new BookResource($book);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateBookRequest $request, Book $book)
     {
-        //
+        $book->update($request->validated());
+        
+        return new BookResource($book);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Book $book)
     {
-        //
+        $book->delete();
+        
+        return response()->noContent();
     }
 }
