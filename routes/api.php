@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,9 +29,15 @@ use Illuminate\Support\Facades\Route;
 | 上のコメントは設計の指針です。実際のルート定義は自分で記述してください。
 */
 
-// install:api が用意した認証ユーザー取得ルート（Sanctum 動作確認用・そのままでOK）
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('books', BookController::class);
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/login', [AuthController::class, 'login']);
+
+Route::apiResource('books', BookController::class)->only(['index', 'show']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('books', BookController::class)->except(['index', 'show']);
+});
